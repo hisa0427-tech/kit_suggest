@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>コットンラフィア おすすめキット診断</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"Hiragino Kaku Gothic ProN","メイリオ",sans-serif; background:#f5f2ed; color:#222; }
+
+.header { background:#fff; padding:16px; text-align:center; border-bottom:1px solid #e8e0d8; }
+.header h1 { font-size:18px; color:#222; }
+.header p { font-size:12px; color:#888; margin-top:4px; }
+
+.section { background:#fff; margin-top:10px; padding:16px; }
+.section-title { font-size:15px; font-weight:bold; color:#222; margin-bottom:12px; }
+.section-num { display:inline-block; width:24px; height:24px; border-radius:50%; background:#c8864a; color:#fff; font-size:12px; font-weight:bold; text-align:center; line-height:24px; margin-right:8px; }
+
+.btn-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.btn-grid.col3 { grid-template-columns:1fr 1fr 1fr; }
+.opt-btn {
+  padding:14px 8px; border-radius:10px; border:2px solid #e0d8d0;
+  background:#fff; font-size:13px; color:#333; cursor:pointer;
+  text-align:center; line-height:1.4; transition:all 0.15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.opt-btn.selected { border-color:#c8864a; background:#fdf6f0; color:#c8864a; font-weight:bold; }
+.opt-btn .icon { font-size:22px; display:block; margin-bottom:4px; }
+.opt-btn .sub { font-size:10px; color:#888; margin-top:2px; display:block; }
+.opt-btn.selected .sub { color:#c8864a; }
+
+.suggest-btn {
+  display:block; width:calc(100% - 32px); margin:16px;
+  padding:16px; background:#5a3e2b; color:#fff;
+  border:none; border-radius:10px; font-size:16px; font-weight:bold;
+  cursor:pointer; text-align:center; opacity:0.4; pointer-events:none;
+}
+.suggest-btn.active { opacity:1; pointer-events:auto; }
+
+/* 結果 */
+.results { padding:0 16px 24px; }
+.results-title { font-size:15px; font-weight:bold; color:#222; margin:16px 0 12px; }
+.kit-card {
+  background:#fff; border-radius:12px; padding:14px;
+  margin-bottom:10px; display:flex; gap:12px; align-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  text-decoration:none; color:inherit;
+  cursor:pointer;
+}
+.kit-badge { flex-shrink:0; width:48px; height:48px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:26px; }
+.kit-info { flex:1; }
+.kit-name { font-size:14px; font-weight:bold; color:#222; margin-bottom:3px; }
+.kit-meta { font-size:11px; color:#888; }
+.kit-tags { margin-top:5px; display:flex; gap:5px; flex-wrap:wrap; }
+.tag { font-size:10px; padding:2px 8px; border-radius:20px; }
+.tag-easy { background:#e8f5e9; color:#388e3c; }
+.tag-mid  { background:#fff3e0; color:#f57c00; }
+.tag-hard { background:#fce4ec; color:#c2185b; }
+.tag-bag  { background:#e3f2fd; color:#1565c0; }
+.tag-hat  { background:#f3e5f5; color:#6a1b9a; }
+.tag-sweater { background:#fff3e0; color:#e65100; }
+.tag-knit { background:#e8f5e9; color:#2e7d32; }
+.tag-hat  { background:#f3e5f5; color:#6a1b9a; }
+.tag-small { background:#f5f5f5; color:#555; }
+.tag-large { background:#fafafa; color:#333; border:1px solid #ddd; }
+
+.no-result { text-align:center; padding:24px; color:#888; font-size:14px; }
+.all-btn { display:block; background:#c8864a; color:#fff; text-align:center; padding:14px; border-radius:10px; text-decoration:none; font-size:14px; font-weight:bold; margin-top:4px; }
+
+.reset-btn { display:block; width:calc(100% - 32px); margin:0 16px 16px; padding:12px; background:#fff; border:2px solid #c8864a; border-radius:8px; color:#c8864a; font-size:13px; font-weight:bold; cursor:pointer; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🧶 おすすめキット診断</h1>
+  <p>条件を選ぶと、ぴったりのキットをご提案します</p>
+</div>
+
+<!-- STEP 1: 難易度 -->
+<div class="section">
+  <div class="section-title"><span class="section-num">1</span>難易度を選んでください</div>
+  <div class="btn-grid col3">
+    <button class="opt-btn" data-group="level" data-val="easy" onclick="selectOpt(this)">
+      <span class="icon">🌱</span>初心者OK
+      <span class="sub">かぎ針初めて〜慣れてきた</span>
+    </button>
+    <button class="opt-btn" data-group="level" data-val="mid" onclick="selectOpt(this)">
+      <span class="icon">🌿</span>中級者
+      <span class="sub">いくつか作ったことある</span>
+    </button>
+    <button class="opt-btn" data-group="level" data-val="hard" onclick="selectOpt(this)">
+      <span class="icon">🌳</span>上級者
+      <span class="sub">難しいものも挑戦したい</span>
+    </button>
+  </div>
+</div>
+
+<!-- STEP 2: 作りたいもの -->
+<div class="section">
+  <div class="section-title"><span class="section-num">2</span>何を作りたいですか？</div>
+  <div class="btn-grid">
+    <button class="opt-btn" data-group="type" data-val="bag" onclick="selectOpt(this)">
+      <span class="icon">👜</span>バッグ
+    </button>
+    <button class="opt-btn" data-group="type" data-val="hat" onclick="selectOpt(this)">
+      <span class="icon">👒</span>帽子
+    </button>
+    <button class="opt-btn" data-group="type" data-val="sweater" onclick="selectOpt(this)">
+      <span class="icon">🧥</span>セーター
+    </button>
+    <button class="opt-btn" data-group="type" data-val="knit" onclick="selectOpt(this)">
+      <span class="icon">🧣</span>ニット小物など
+    </button>
+  </div>
+</div>
+
+<!-- STEP 3: サイズ感 -->
+<div class="section">
+  <div class="section-title"><span class="section-num">3</span>サイズ感は？</div>
+  <div class="btn-grid col3">
+    <button class="opt-btn" data-group="size" data-val="small" onclick="selectOpt(this)">
+      <span class="icon">🤏</span>小さめ
+      <span class="sub">ポーチ・ミニバッグ</span>
+    </button>
+    <button class="opt-btn" data-group="size" data-val="medium" onclick="selectOpt(this)">
+      <span class="icon">👌</span>ふつう
+      <span class="sub">日常使いサイズ</span>
+    </button>
+    <button class="opt-btn" data-group="size" data-val="large" onclick="selectOpt(this)">
+      <span class="icon">🙌</span>大きめ
+      <span class="sub">荷物が多い方に</span>
+    </button>
+  </div>
+</div>
+
+<button class="reset-btn" id="resetBtnTop" style="display:none; width:calc(100% - 32px); margin:0 16px 8px;" onclick="reset()">もう一度診断する</button>
+<button class="suggest-btn" id="suggestBtn" onclick="showResults()">おすすめキットを見る →</button>
+
+<div class="results" id="results" style="display:none;"></div>
+
+<button class="reset-btn" id="resetBtn" style="display:none;" onclick="reset()">もう一度診断する</button>
+
+<script>
+var selected = { level: null, type: null, size: null };
+
+var KITS = [
+  { name:"コットンラフィア レザーハンドルトート", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000065/", tags:["tag-easy", "tag-bag"], sort:65 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000065.jpg" },,,
+  { name:"コットンラフィア トリコロールトート レッド×ホワイト×ネイビー", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000066/", tags:["tag-easy", "tag-bag"], sort:66 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/07389635/7_000000000066.jpg" },,,
+  { name:"クローシュハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000060/", tags:["tag-easy", "tag-hat"], sort:60 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/imgrc0076104363.jpg" },,,
+  { name:"コットンラフィア バイカラーリボンハット", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000056/", img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000056.jpg", tags:["tag-easy", "tag-bag"], sort:56 },,
+  { name:"コットンラフィア バイカラーリボンバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000055/", img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000055.jpg", tags:["tag-easy", "tag-bag"], sort:55 },,
+  { name:"コットンラフィア マスキュリン・レザーハンドルバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000078/", tags:["tag-easy", "tag-bag"], sort:78 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000078.jpg" },,,
+  { name:"フリンジ巾着バッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000097/", tags:["tag-easy", "tag-bag"], sort:97 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/1_000000000079.jpg" },,,
+  { name:"コットンラフィア レザーカバー・ハンドルトート", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000103/", tags:["tag-easy", "tag-bag"], sort:103 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/11_000000000083.jpg" },,,
+  { name:"コットンラフィア レザー蓋ショルダーバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000104/", tags:["tag-easy", "tag-bag"], sort:104 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000104_PrpxO2H.jpg" },,,
+  { name:"コットンラフィア ビジュー 玉編みクラッチ", icon:"👜", level:["easy"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000106/", tags:["tag-easy", "tag-bag"], sort:106 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/imgrc0076104372.jpg" },,,
+  { name:"コットンラフィア すかし編みフラップクラッチ（ボヘミアン調）", icon:"👜", level:["mid", "hard"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000108/", tags:["tag-mid", "tag-bag"], sort:108 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000108_UWd4MOE.jpg" },,,
+  { name:"コットンラフィア すかし編みフラップクラッチ（単色）", icon:"👜", level:["mid", "hard"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000109/", tags:["tag-mid", "tag-bag"], sort:109 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000109_nRnAy0D.jpg" },,,
+  { name:"コットンラフィア すかし編みフラップクラッチ（バイカラー）", icon:"👜", level:["mid", "hard"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000110/", tags:["tag-mid", "tag-bag"], sort:110 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000110_3LrfVfN.jpg" },,,
+  { name:"コットンラフィア レザーハンドルトート２", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000089/", tags:["tag-easy", "tag-bag"], sort:89 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000089_Vl99ccV.jpg" },,,
+  { name:"コットンラフィア ボーダークラッチ", icon:"👜", level:["easy"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000092/", tags:["tag-easy", "tag-bag"], sort:92 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000092_DkFuQyC.jpg" },,,
+  { name:"すかし編み女優帽", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000115/", tags:["tag-easy", "tag-hat"], sort:115 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07393252/imgrc0076106081.jpg" },,,
+  { name:"シンプル巾着バッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000079/", tags:["tag-easy", "tag-bag"], sort:79 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0088344159.jpg" },,,
+  { name:"スクエア・マルシェバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000137/", tags:["tag-easy", "tag-bag"], sort:137 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/imgrc0076084256.jpg" },,,
+  { name:"シェブロン柄のショルダーポーチ", icon:"👜", level:["easy"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000085/", tags:["tag-easy", "tag-bag"], sort:85 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/imgrc0076110230.jpg" },,,
+  { name:"エスパドリーユサンダル <ラフィア糸で編む手作りのサンダル>", icon:"👡", level:["easy"], type:["knit", "any"], size:["small", "medium"], meta:"サンダル・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000163/", tags:["tag-easy", "tag-knit"], sort:163 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/07395778/imgrc0076108779.jpg" },,,
+  { name:"透かし編みラッシェル・サンダル <手編みのおしゃれなサンダル>", icon:"👡", level:["easy"], type:["knit", "any"], size:["small", "medium"], meta:"サンダル・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000172/", tags:["tag-easy", "tag-knit"], sort:172 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/07395778/imgrc0076109060.jpg" },,,
+  { name:"スカラップハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000178/", tags:["tag-easy", "tag-hat"], sort:178 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07393252/imgrc0076108095.jpg" },,,
+  { name:"コットンラフィア 中折れフェドラハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000185/", tags:["tag-easy", "tag-hat"], sort:185 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/07393252/imgrc0076108095.jpg" },,,
+  { name:"シェルバッグ", icon:"👜", level:["mid", "hard"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000220/", tags:["tag-mid", "tag-bag"], sort:220 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/imgrc0081019756.jpg" },,,
+  { name:"シェルバッグショルダー", icon:"👜", level:["mid", "hard"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000221/", tags:["tag-mid", "tag-bag"], sort:221 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/imgrc0081019781.jpg" },,,
+  { name:"コットンラフィア パイナップルバスケット", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000225/", tags:["tag-easy", "tag-bag"], sort:225 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000225_lJuYJJp.jpg" },,,
+  { name:"コットンラフィア レザーラティスバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000227/", tags:["tag-easy", "tag-bag"], sort:227 , img:"https://makeshop-multi-images.akamaized.net/cotton5150/itemimages/000000000227_TnxXdxs.jpg" },,,
+  { name:"キャスケット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000247/", tags:["tag-easy", "tag-hat"], sort:247 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07393252/imgrc0078817897.jpg" },,,
+  { name:"ヘリンボーンバッグ （Sサイズ）", icon:"👜", level:["easy"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000244/", tags:["tag-easy", "tag-bag"], sort:244 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/imgrc0078286949.jpg" },,,
+  { name:"ヘリンボーンバッグ （Lサイズ）", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000245/", tags:["tag-easy", "tag-bag"], sort:245 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/imgrc0078286949.jpg" },,,
+  { name:"３WAYボディバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000243/", tags:["tag-easy", "tag-bag"], sort:243 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07393252/imgrc0078817905.jpg" },,,
+  { name:"ストラップ・サンダル <手編みのおしゃれなサンダル>", icon:"👡", level:["easy"], type:["knit", "any"], size:["small", "medium"], meta:"サンダル・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000252/", tags:["tag-easy", "tag-knit"], sort:252 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/07395778/imgrc0078817905.jpg" },,,
+  { name:"シンプルレザートート", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000233/", tags:["tag-easy", "tag-bag"], sort:233 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07381098/imgrc0079110269.jpg" },,,
+  { name:"コットンラフィア メランジラティスバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000256/", tags:["tag-easy", "tag-bag"], sort:256 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/07381098/imgrc0079110325.jpg" },,,
+  { name:"大きなモチーフトート", icon:"👜", level:["easy"], type:["bag", "any"], size:["large"], meta:"バッグ・大", url:"https://shop.cottonraffia.com/shopdetail/000000000240/", tags:["tag-easy", "tag-bag"], sort:240 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07393252/imgrc0079741956.jpg" },,,
+  { name:"コットンラフィア 透かし編みワンショルダー", icon:"👜", level:["mid"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000271/", tags:["tag-mid", "tag-bag"], sort:271 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0080868168.jpg" },,,
+  { name:"ベルテッドバッグ （グレージュ パーツ）", icon:"👜", level:["mid"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000274/", img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0081223521.jpg", tags:["tag-mid", "tag-bag"], sort:274 },,
+  { name:"ベルテッドバッグ （ベージュ パーツ）", icon:"👜", level:["mid"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000273/", img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0081223521.jpg", tags:["tag-mid", "tag-bag"], sort:273 },,
+  { name:"ベルテッドバッグ （ネイビー パーツ）", icon:"👜", level:["mid"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000275/", tags:["tag-mid", "tag-bag"], sort:275 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0081223521.jpg" },,,
+  { name:"ベルテッドバッグ （マスタードパーツ）", icon:"👜", level:["mid"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000276/", tags:["tag-mid", "tag-bag"], sort:276 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0081223521.jpg" },,,
+  { name:"模様編みリボンハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000279/", tags:["tag-easy", "tag-hat"], sort:279 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0081503006.jpg" },,,
+  { name:"ティンバーハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000284/", tags:["tag-easy", "tag-hat"], sort:284 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0081981024.jpg" },,,
+  { name:"ボヘミアン・ビッグトート", icon:"👜", level:["easy"], type:["bag", "any"], size:["large"], meta:"バッグ・大", url:"https://shop.cottonraffia.com/shopdetail/000000000298/", tags:["tag-easy", "tag-bag"], sort:298 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0084249261.jpg" },,,
+  { name:"ボレロカーディガン", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000369/", tags:["tag-easy", "tag-sweater"], sort:369 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09438984/imgrc0089557832.jpg" },,,
+  { name:"とじはぎなし！トップダウンセーター", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000364/", tags:["tag-easy", "tag-sweater"], sort:364 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09438984/imgrc0089451748.jpg" },,,
+  { name:"ブロックチェック柄スヌード", icon:"🧣", level:["easy"], type:["knit", "any"], size:["small", "medium"], meta:"ニット小物・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000308/", tags:["tag-easy", "tag-knit"], sort:308 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07801379/imgrc0085756568.jpg" },,,
+  { name:"ルミディバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["small", "medium"], meta:"バッグ・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000315/", tags:["tag-easy", "tag-bag"], sort:315 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0094218541.jpg" },,,
+  { name:"ドット柄トート", icon:"👜", level:["easy"], type:["bag", "any"], size:["small", "medium"], meta:"バッグ・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000316/", tags:["tag-easy", "tag-bag"], sort:316 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0087037159.jpg" },,,
+  { name:"クロシェットサンハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000309/", tags:["tag-easy", "tag-hat"], sort:309 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0086639648.jpg" },,,
+  { name:"モチーフ柄ハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000313/", tags:["tag-easy", "tag-hat"], sort:313 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0086874254.jpg" },,,
+  { name:"オーバルバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000315/", tags:["tag-easy", "tag-bag"], sort:315 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0086919228.jpg" },,,
+  { name:"レーシーハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000318/", tags:["tag-easy", "tag-hat"], sort:318 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0086100866.jpg" },,,
+  { name:"コットンラフィアで編むサマースリッパ <手編みのおしゃれなスリッパ>", icon:"👡", level:["easy"], type:["knit", "any"], size:["small", "medium"], meta:"サンダル・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000322/", tags:["tag-easy", "tag-knit"], sort:322 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/08628009/imgrc0095944019.jpg" },,,
+  { name:"ラッフルバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000340/", tags:["tag-easy", "tag-bag"], sort:340 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/08628009/imgrc0088426877.jpg" },,,
+  { name:"ピクニックバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000345/", tags:["tag-easy", "tag-bag"], sort:345 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0089816141.jpg" },,,
+  { name:"アフリカンフラワーモチーフ柄のボディバッグ", icon:"👜", level:["mid"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000350/", tags:["tag-mid", "tag-bag"], sort:350 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0090090178.jpg" },,,
+  { name:"フリルショルダー", icon:"👜", level:["easy"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000354/", tags:["tag-easy", "tag-bag"], sort:354 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0090657212.jpg" },,,
+  { name:"2ポケットリュック", icon:"👜", level:["mid", "hard"], type:["bag", "any"], size:["large"], meta:"バッグ・大", url:"https://shop.cottonraffia.com/shopdetail/000000000358/", tags:["tag-mid", "tag-bag"], sort:358 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/08628009/imgrc0088901160.jpg" },,,
+  { name:"グラニー柄マフラー", icon:"🧣", level:["easy"], type:["knit", "any"], size:["small", "medium"], meta:"ニット小物・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000364/", tags:["tag-easy", "tag-knit"], sort:364 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0090657212.jpg" },,,
+  { name:"ベビーラグランセーター", icon:"🧥", level:["mid"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000369/", tags:["tag-mid", "tag-sweater"], sort:369 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0089816141.jpg" },,,
+  { name:"ドロップボレロ", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000370/", tags:["tag-easy", "tag-sweater"], sort:370 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09438984/imgrc0089886272.jpg" },,,
+  { name:"かぎ針１本で編める！バルーンスリーブセーター", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000371/", tags:["tag-easy", "tag-sweater"], sort:371 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09438984/imgrc0090672979.jpg" },,,
+  { name:"ポケット付きマフラー", icon:"🧣", level:["easy"], type:["knit", "any"], size:["small", "medium"], meta:"ニット小物・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000372/", tags:["tag-easy", "tag-knit"], sort:372 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0090913493.jpg" },,,
+  { name:"パッチワークブルゾン", icon:"🧥", level:["mid", "hard"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000373/", tags:["tag-mid", "tag-sweater"], sort:373 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0093779838.jpg" },,,
+  { name:"かぎ針１本で編める！バルーンスリーブセーター （グレー）", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000374/", tags:["tag-easy", "tag-sweater"], sort:374 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09438984/imgrc0090672979.jpg" },,,
+  { name:"パッチワークブルゾン ベージュ色以外", icon:"🧥", level:["mid", "hard"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000373/", tags:["tag-mid", "tag-sweater"], sort:373 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/09450545/imgrc0093040404.jpg" },,,
+  { name:"うずまきベレー帽", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000376/", tags:["tag-easy", "tag-hat"], sort:376 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07393252/imgrc0091366621.jpg" },,,
+  { name:"モロッカンワユーバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000377/", tags:["tag-easy", "tag-bag"], sort:377 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0091609819.jpg" },,,
+  { name:"コモレビバケハ", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000378/", tags:["tag-easy", "tag-hat"], sort:378 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07393252/imgrc0091874816.jpg" },,,
+  { name:"ぷっくり持ち手のモロッカンマルシェ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000380/", tags:["tag-easy", "tag-bag"], sort:380 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0092047462.jpg" },,,
+  { name:"アフリカンフラワーモチーフ柄のボディバッグ ファスナーベージュ", icon:"👜", level:["mid"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000415/", tags:["tag-mid", "tag-bag"], sort:415 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0090090178.jpg" },,,
+  { name:"バイザーハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000389/", tags:["tag-easy", "tag-hat"], sort:389 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07393252/imgrc0092323565.jpg" },,,
+  { name:"ハンモックバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000390/", tags:["tag-easy", "tag-bag"], sort:390 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/153076_0.jpg" },,,
+  { name:"ハート模様の丸ヨークセーター", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000398/", tags:["tag-easy", "tag-sweater"], sort:398 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0093127834.jpg" },,,
+  { name:"トップダウンのVネックカーディガン", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000401/", tags:["tag-easy", "tag-sweater"], sort:401 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0093435323.jpg" },,,
+  { name:"１コーンで２スタイル！ローゲージベスト", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000402/", tags:["tag-easy", "tag-sweater"], sort:402 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0093476921.jpg" },,,
+  { name:"立体フラワーバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000416/", tags:["tag-easy", "tag-bag"], sort:416 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0094087816.jpg" },,,
+  { name:"ラグランスリーブのアラン柄カーディガン", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000418/", tags:["tag-easy", "tag-sweater"], sort:418 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0105410898.jpg" },,,
+  { name:"フラワーメッシュハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000427/", tags:["tag-easy", "tag-hat"], sort:427 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0096323599.jpg" },,,
+  { name:"フラワーメッシュバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000428/", tags:["tag-easy", "tag-bag"], sort:428 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0096153938.jpg" },,,
+  { name:"曼荼羅バッグ （メインカラー：ウィート）", icon:"👜", level:["mid"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000430/", tags:["tag-mid", "tag-bag"], sort:430 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0104998156.jpg" },,,
+  { name:"サイドポケットバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000429/", tags:["tag-easy", "tag-bag"], sort:429 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0095270375.jpg" },,,
+  { name:"グラフチェックトート （メインカラー：オートミール）", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000445/", tags:["tag-easy", "tag-bag"], sort:445 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0095581303.jpg" },,,
+  { name:"モザイク編みの「曼荼羅バケツショルダー」 （メインカラー：ウィート）", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000431/", tags:["tag-easy", "tag-bag"], sort:431 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0104998156.jpg" },,,
+  { name:"モザイクリボンハット", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000432/", tags:["tag-easy", "tag-hat"], sort:432 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0101888461.jpg" },,,
+  { name:"スクエアモチーフのショルダーバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["small"], meta:"バッグ・小", url:"https://shop.cottonraffia.com/shopdetail/000000000433/", tags:["tag-easy", "tag-bag"], sort:433 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0102522481.jpg" },,,
+  { name:"曼荼羅ミニボストン", icon:"👜", level:["mid"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000444/", tags:["tag-mid", "tag-bag"], sort:444 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0104069533.jpg" },,,
+  { name:"グラフチェックトート （メインカラー：オートミール）", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000445/", tags:["tag-easy", "tag-bag"], sort:445 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0095581303.jpg" },,,
+  { name:"モザイク編みの「曼荼羅バケツショルダー」", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000447/", tags:["tag-easy", "tag-bag"], sort:447 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0104998156.jpg" },,,
+  { name:"曼荼羅バッグ", icon:"👜", level:["mid", "hard"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000446/", tags:["tag-mid", "tag-bag"], sort:446 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0104998156.jpg" },,,
+  { name:"モチーフ編みの麦わら帽", icon:"👒", level:["easy"], type:["hat", "any"], size:["small", "medium"], meta:"帽子・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000449/", tags:["tag-easy", "tag-hat"], sort:449 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0104737448.jpg" },,,
+  { name:"デイジー柄バッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000434/", tags:["tag-easy", "tag-bag"], sort:434 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0103352922.jpg" },,,
+  { name:"アラン模様のベスト 【棒針編み】", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000435/", tags:["tag-easy", "tag-sweater"], sort:435 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/09450545/imgrc0099470972.jpg" },,,
+  { name:"チャンキーダッフルフーディー", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000436/", tags:["tag-easy", "tag-sweater"], sort:436 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0105114074.jpg" },,,
+  { name:"ライダースベスト 【棒針編み】", icon:"🧥", level:["hard"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000437/", tags:["tag-hard", "tag-sweater"], sort:437 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0105083085.jpg" },,,
+  { name:"1コーンで2作品編める！モチーフビスチェ＆ベレー帽 【かぎ針編み】", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000438/", tags:["tag-easy", "tag-sweater"], sort:438 , img:"https://image.rakuten.co.jp/cottonraffia/cabinet/09450545/imgrc0100296723.jpg" },,,
+  { name:"襟付きレーシープルオーバー 【かぎ針編み】", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000439/", tags:["tag-easy", "tag-sweater"], sort:439 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0105022817.jpg" },,,
+  { name:"ペプラムセーター 【棒針編み】", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000440/", tags:["tag-easy", "tag-sweater"], sort:440 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0105000083.jpg" },,,
+  { name:"Snow Fluffy Dress&Poncho 【棒針編み】", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000441/", tags:["tag-easy", "tag-sweater"], sort:441 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0104936553.jpg" },,,
+  { name:"ブルーミングカーディガン 【かぎ針編み】", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000442/", tags:["tag-easy", "tag-sweater"], sort:442 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0104871714.jpg" },,,
+  { name:"ハニカムバスケット", icon:"👜", level:["easy"], type:["bag", "any"], size:["small", "medium"], meta:"バッグ・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000443/", tags:["tag-easy", "tag-bag"], sort:443 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0104998156.jpg" },,,
+  { name:"ボンネット風ロングストール", icon:"🧣", level:["easy"], type:["knit", "any"], size:["small", "medium"], meta:"ニット小物・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000425/", tags:["tag-easy", "tag-knit"], sort:425 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/07393252/imgrc0096564920.jpg" },,,
+  { name:"大きなモチーフショール", icon:"🧣", level:["easy"], type:["knit", "any"], size:["small", "medium"], meta:"ニット小物・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000426/", tags:["tag-easy", "tag-knit"], sort:426 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0096122865.jpg" },,,
+  { name:"ダイヤクロスセーター 【かぎ針編み】", icon:"🧥", level:["easy"], type:["sweater", "any"], size:["small", "medium"], meta:"セーター・小〜中", url:"https://shop.cottonraffia.com/shopdetail/000000000424/", tags:["tag-easy", "tag-sweater"], sort:424 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0097642439.jpg" },,,
+  { name:"レイヤードネットバッグ", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000448/", tags:["tag-easy", "tag-bag"], sort:448 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0105625292.jpg" },,,
+  { name:"３D Raffia Rose Bag", icon:"👜", level:["easy"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000450/", tags:["tag-easy", "tag-bag"], sort:450 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0105470790.jpg" },,,
+  { name:"Sunny Bag", icon:"👜", level:["mid", "hard"], type:["bag", "any"], size:["medium"], meta:"バッグ・中", url:"https://shop.cottonraffia.com/shopdetail/000000000451/", tags:["tag-mid", "tag-bag"], sort:451 , img:"https://tshop.r10s.jp/cottonraffia/cabinet/10778828/imgrc0105618614.jpg" },,,
+];
+
+
+
+
+var levelLabels = { easy:"tag-easy", mid:"tag-mid", hard:"tag-hard" };
+
+function selectOpt(btn) {
+  var group = btn.getAttribute('data-group');
+  var val   = btn.getAttribute('data-val');
+  // 同グループの選択解除
+  document.querySelectorAll('[data-group="'+group+'"]').forEach(function(b){ b.classList.remove('selected'); });
+  btn.classList.add('selected');
+  selected[group] = val;
+  // ボタン活性化チェック
+  if(selected.level && selected.type && selected.size) {
+    document.getElementById('suggestBtn').classList.add('active');
+  }
+}
+
+function showResults() {
+  var matched = KITS.filter(function(k) {
+    return k.level.indexOf(selected.level) >= 0
+        && k.type.indexOf(selected.type) >= 0
+        && k.size.indexOf(selected.size) >= 0;
+  });
+
+  var div = document.getElementById('results');
+  div.style.display = 'block';
+  document.getElementById('resetBtnTop').style.display = 'block';
+  document.getElementById('resetBtn').style.display = 'block';
+  document.getElementById('suggestBtn').style.display = 'none';
+
+  if(matched.length === 0) {
+    div.innerHTML = '<div class="no-result">条件に合うキットが見つかりませんでした。<br>条件を変えてお試しください。</div>'
+      + '<a href="https://shop.cottonraffia.com/shopbrand/ct40/" target="_blank" class="all-btn">全キットを見る →</a>';
+    return;
+  }
+
+  var html = '<div class="results-title">✨ おすすめキット（'+matched.length+'件）</div>';
+  matched.sort(function(a,b){ return (b.sort||0)-(a.sort||0); });
+  matched.forEach(function(k) {
+    var tagHtml = '';
+    k.tags.forEach(function(t) {
+      var labels = { 'tag-easy':'初心者OK', 'tag-mid':'中級者', 'tag-hard':'上級者', 'tag-bag':'バッグ', 'tag-hat':'帽子', 'tag-sweater':'セーター', 'tag-knit':'ニット小物', 'tag-small':'小さめ', 'tag-large':'大きめ' };
+      tagHtml += '<span class="tag '+t+'">'+labels[t]+'</span>';
+    });
+    html += '<a class="kit-card" href="'+k.url+'" target="_blank">'
+      + '<div class="kit-badge">'+(k.img ? '<img src="'+k.img+'" style="width:48px;height:48px;object-fit:cover;border-radius:8px;" loading="lazy">' : k.icon)+'</div>'
+      + '<div class="kit-info">'
+      + '<div class="kit-name">'+k.name+'</div>'
+      + '<div class="kit-meta">'+k.meta+'</div>'
+      + '<div class="kit-tags">'+tagHtml+'</div>'
+      + '</div>'
+      + '<div style="font-size:18px;color:#ccc;">›</div>'
+      + '</a>';
+  });
+  
+  
+  html += '<a href="https://shop.cottonraffia.com/shopbrand/ct40/" target="_blank" class="all-btn">全キットを見る →</a>';
+  div.innerHTML = html;
+
+  // スクロール
+  div.scrollIntoView({ behavior:'smooth' });
+}
+
+function reset() {
+  selected = { level:null, type:null, size:null };
+  document.querySelectorAll('.opt-btn').forEach(function(b){ b.classList.remove('selected'); });
+  document.getElementById('suggestBtn').classList.remove('active');
+  document.getElementById('suggestBtn').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('resetBtn').style.display = 'none';
+  document.getElementById('resetBtnTop').style.display = 'none';
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+</script>
+
+</body>
+</html>
